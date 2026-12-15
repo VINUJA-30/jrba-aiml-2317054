@@ -1,7 +1,0 @@
-S.No,Task,AI tool,Prompt I typed,What the AI gave,How I checked it,Correct? (Yes / Partly / No)
-1,Project setup and Tasks 1-4,ChatGPT,"dont go phase by phase complete whole project give project folder","Generated a local project structure and implementation files.","Ran prep.py, train.py, the ticket CLI and pytest; compared printed metrics with the assessment checks.",Partly
-2,,,,,,
-3,,,,,,
-4,,,,,,
-5,,,,,,
-6,,,,,,
