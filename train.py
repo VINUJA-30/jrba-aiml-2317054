@@ -1,5 +1,4 @@
-\
-# AI-assisted (ChatGPT), checked by me.
+
 import json
 from pathlib import Path
 import pandas as pd
