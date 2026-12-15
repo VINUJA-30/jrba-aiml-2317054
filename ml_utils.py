@@ -1,8 +1,6 @@
-# ml_utils.py - Malligai Fibernet ML helper functions (written by the previous developer)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-# AI-assisted (ChatGPT), checked by me: six targeted fixes; see BUGS.md.
 
 LABELS = {"yes": 1, "no": 0}
 
