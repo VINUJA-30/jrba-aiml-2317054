@@ -48,3 +48,6 @@ python -m pytest -v
 
 ## Outputs and submission notes
 Generated files are written to `out/`, which is ignored by Git. Do not commit `.venv/`, `out/`, or saved model files. Replace `register-number` in the folder/repository name with your actual register number before publishing. GitHub Actions runs the same pytest command on pushes and pull requests.
+
+## Assessment evidence drafts
+`REPORT_DRAFT.md` contains the report content based on the local runs. Replace the repository placeholder and add genuine terminal and GitHub Actions screenshots after publishing. `AI_LOG_TEMPLATE.csv` is a starter only: fill remaining rows with prompts you actually typed and checks you actually performed; do not invent interactions.

@@ -50,9 +50,10 @@ def top_words(model, category, n=5):
 def predict_ticket(model, text, min_confidence=0.5):
     probabilities = model.predict_proba(["" if pd.isna(text) else str(text)])[0]
     best_index = int(probabilities.argmax())
-    probability = round(float(probabilities[best_index]), 2)
+    raw_probability = float(probabilities[best_index])
+    probability = round(raw_probability, 2)
     category = str(model.classes_[best_index])
-    if probability < min_confidence:
+    if raw_probability < min_confidence:
         category = "needs_human"
     return category, probability
 

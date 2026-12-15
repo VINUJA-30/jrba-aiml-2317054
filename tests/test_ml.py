@@ -43,12 +43,14 @@ def test_encode_labels_rejects_unknown_value():
 
 
 def test_split_and_scale_fits_only_training_rows():
-    from sklearn.preprocessing import StandardScaler
+    from sklearn.model_selection import train_test_split
     X = [[float(i), float(i * i)] for i in range(40)]
     y = [0] * 28 + [1] * 12
+    raw_train, raw_test, _, _ = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
     a, b, c, d, scaler = ml_utils.split_and_scale(X, y)
     assert len(a) == 30 and len(b) == 10 and sum(d) == 3
-    assert list(scaler.mean_.round(6)) == list(a.mean(axis=0).round(6))
+    expected = [sum(row[j] for row in raw_train) / len(raw_train) for j in range(2)]
+    assert list(scaler.mean_.round(6)) == [round(v, 6) for v in expected]
 
 
 def test_threshold_boundary_values():
@@ -145,3 +147,24 @@ def test_ticket_cli_usage_message(capsys):
     assert tickets.main([]) == 1
     captured = capsys.readouterr()
     assert 'Usage: python tickets.py' in captured.err
+
+
+def test_tanglish_ticket_prediction():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"].fillna(""), df["category"])
+    category, probability = tickets.predict_ticket(model, "net varala since morning")
+    assert category == "no_connection" and probability >= 0.5
+
+
+def test_tamil_script_ticket_goes_to_human():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"].fillna(""), df["category"])
+    category, probability = tickets.predict_ticket(model, "இணையம் வேலை செய்யவில்லை")
+    assert category == "needs_human" and probability < 0.5
+
+
+def test_short_ticket_goes_to_human():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"].fillna(""), df["category"])
+    category, probability = tickets.predict_ticket(model, "hello")
+    assert category == "needs_human" and probability < 0.5
