@@ -30,7 +30,8 @@ def test_baseline_model(customers):
     pipe = train.build_pipeline(model).fit(X_train, y_train)
     assert train.evaluate(pipe, X_test, y_test)["accuracy"] == 0.733
 
-# ---- my own tests below ----
+# ---- additional tests below ----
+# AI-assisted (ChatGPT), checked by me: added tests cover edge cases and regressions.
 
 
 def test_encode_labels_normalizes_case_and_spaces():
