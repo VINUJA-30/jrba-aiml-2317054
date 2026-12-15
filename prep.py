@@ -1,5 +1,4 @@
-\
-# AI-assisted (ChatGPT), checked by me.
+
 import sys
 from pathlib import Path
 import pandas as pd
