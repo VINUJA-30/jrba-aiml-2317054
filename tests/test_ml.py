@@ -59,3 +59,7 @@ def test_confusion_counts_uses_false_positive_and_negative_order():
     actual = [1, 0, 1, 1, 0, 0, 1, 0]
     predicted = [1, 0, 0, 1, 1, 0, 0, 0]
     assert ml_utils.confusion_counts(actual, predicted) == (3, 1, 2, 2)
+
+
+def test_precision_recall_zero_denominators():
+    assert ml_utils.precision_recall([1, 1, 0], [0, 0, 0]) == (0.0, 0.0)
