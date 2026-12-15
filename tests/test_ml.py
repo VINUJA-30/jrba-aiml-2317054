@@ -63,3 +63,9 @@ def test_confusion_counts_uses_false_positive_and_negative_order():
 
 def test_precision_recall_zero_denominators():
     assert ml_utils.precision_recall([1, 1, 0], [0, 0, 0]) == (0.0, 0.0)
+
+
+def test_f1_is_harmonic_mean():
+    assert ml_utils.f1(1.0, 0.5) == 0.667
+    assert ml_utils.f1(0.667, 0.5) == 0.572
+    assert ml_utils.f1(0, 0) == 0.0
