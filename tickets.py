@@ -1,0 +1,76 @@
+\
+# AI-assisted (ChatGPT), checked by me.
+import re
+import sys
+from pathlib import Path
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+
+CATEGORIES = ["billing", "installation", "no_connection", "slow_speed"]
+
+
+def clean_text(text):
+    if pd.isna(text):
+        return ""
+    text = str(text).lower()
+    text = re.sub(r"[^a-z0-9 ]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def build_text_model():
+    return Pipeline([("tfidf", TfidfVectorizer(preprocessor=clean_text, ngram_range=(1, 2))),
+                     ("nb", MultinomialNB(alpha=0.1))])
+
+
+def train_and_evaluate(df):
+    X_train, X_test, y_train, y_test = train_test_split(
+        df["text"].fillna(""), df["category"], test_size=0.25,
+        stratify=df["category"], random_state=42)
+    model = build_text_model().fit(X_train, y_train)
+    pred = model.predict(X_test)
+    metrics = {"accuracy": round(accuracy_score(y_test, pred), 3),
+               "macro_f1": round(f1_score(y_test, pred, average="macro"), 3)}
+    return model, metrics, X_test, y_test
+
+
+def top_words(model, category, n=5):
+    classes = list(model.named_steps["nb"].classes_)
+    if category not in classes:
+        raise ValueError(f"Unknown category: {category}")
+    words = model.named_steps["tfidf"].get_feature_names_out()
+    scores = model.named_steps["nb"].feature_log_prob_[classes.index(category)]
+    ranked = sorted(zip(words, scores), key=lambda pair: (-pair[1], pair[0]))
+    return [word for word, _ in ranked[:n]]
+
+
+def predict_ticket(model, text, min_confidence=0.5):
+    probabilities = model.predict_proba(["" if pd.isna(text) else str(text)])[0]
+    best_index = int(probabilities.argmax())
+    probability = round(float(probabilities[best_index]), 2)
+    category = str(model.classes_[best_index])
+    if probability < min_confidence:
+        category = "needs_human"
+    return category, probability
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args:
+        print('Usage: python tickets.py "<ticket text>"', file=sys.stderr)
+        return 1
+    df = pd.read_csv("data/tickets.csv")
+    model = build_text_model().fit(df["text"].fillna(""), df["category"])
+    category, probability = predict_ticket(model, " ".join(args))
+    if category == "needs_human":
+        print(f"needs_human ({probability:.2f}) - send to a support agent")
+    else:
+        print(f"{category} ({probability:.2f})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

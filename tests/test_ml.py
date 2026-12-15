@@ -69,3 +69,79 @@ def test_f1_is_harmonic_mean():
     assert ml_utils.f1(1.0, 0.5) == 0.667
     assert ml_utils.f1(0.667, 0.5) == 0.572
     assert ml_utils.f1(0, 0) == 0.0
+
+
+def test_cleaning_does_not_mutate_input():
+    raw = prep.load_raw("data/customers.csv")
+    before = raw.copy(deep=True)
+    prep.clean_customers(raw)
+    pd.testing.assert_frame_equal(raw, before)
+
+
+def test_cleaning_column_order(customers):
+    assert list(customers.columns) == prep.COLUMNS
+
+
+def test_missing_speed_count(customers):
+    assert customers["avg_speed_mbps"].isna().sum() == 31
+
+
+def test_churn_rate_by_payment_mode(customers):
+    rates = prep.churn_rate_by(customers, "payment_mode")
+    assert rates.to_dict() == {"AutoPay": 15.9, "Cash": 37.9, "UPI": 23.8}
+
+
+def test_split_sizes_and_stratification(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+    assert len(X_train) == 450 and len(X_test) == 150
+    assert int(y_test.sum()) == 40
+
+
+def test_feature_list_excludes_identifiers_and_leakage():
+    assert "customer_id" not in train.FEATURES
+    assert "area_type" not in train.FEATURES
+    assert "final_bill_raised" not in train.FEATURES
+
+
+def test_group_report_sorted_and_handles_no_churners():
+    report = train.group_report([1, 0, 0, 1, 1], [1, 1, 0, 0, 1], ["B", "A", "A", "B", "B"])
+    assert list(report.index) == ["A", "B"]
+    assert report.loc["A", "recall"] == 0.0
+    assert report.loc["B", "recall"] == 0.667
+
+
+def test_evaluate_confusion_matrix_shape(customers):
+    X_train, X_test, y_train, y_test = train.split_data(customers)
+    pipe = train.build_pipeline(train.LogisticRegression(max_iter=1000)).fit(X_train, y_train)
+    result = train.evaluate(pipe, X_test, y_test)
+    assert len(result["confusion"]) == 2 and len(result["confusion"][0]) == 2
+
+
+def test_ticket_model_metrics_and_test_size():
+    df = pd.read_csv("data/tickets.csv")
+    model, metrics, X_test, y_test = tickets.train_and_evaluate(df)
+    assert len(X_test) == 60 and metrics["accuracy"] == 0.967
+
+
+def test_top_words_rejects_unknown_category():
+    df = pd.read_csv("data/tickets.csv")
+    model, _, _, _ = tickets.train_and_evaluate(df)
+    with pytest.raises(ValueError):
+        tickets.top_words(model, "unknown")
+
+
+def test_missing_ticket_text_is_safe():
+    assert tickets.clean_text(None) == ""
+
+
+def test_ticket_prediction_returns_valid_category():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model().fit(df["text"], df["category"])
+    category, probability = tickets.predict_ticket(model, "Net not working since morning")
+    assert category == "no_connection" and 0 <= probability <= 1
+
+
+def test_ticket_cli_usage_message(capsys):
+    assert tickets.main([]) == 1
+    captured = capsys.readouterr()
+    assert 'Usage: python tickets.py' in captured.err
