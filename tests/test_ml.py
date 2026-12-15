@@ -49,3 +49,7 @@ def test_split_and_scale_fits_only_training_rows():
     a, b, c, d, scaler = ml_utils.split_and_scale(X, y)
     assert len(a) == 30 and len(b) == 10 and sum(d) == 3
     assert list(scaler.mean_.round(6)) == list(a.mean(axis=0).round(6))
+
+
+def test_threshold_boundary_values():
+    assert ml_utils.apply_threshold([0.2, 0.5, 0.71]) == [0, 1, 1]
