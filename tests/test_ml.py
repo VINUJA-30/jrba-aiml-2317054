@@ -53,3 +53,9 @@ def test_split_and_scale_fits_only_training_rows():
 
 def test_threshold_boundary_values():
     assert ml_utils.apply_threshold([0.2, 0.5, 0.71]) == [0, 1, 1]
+
+
+def test_confusion_counts_uses_false_positive_and_negative_order():
+    actual = [1, 0, 1, 1, 0, 0, 1, 0]
+    predicted = [1, 0, 0, 1, 1, 0, 0, 0]
+    assert ml_utils.confusion_counts(actual, predicted) == (3, 1, 2, 2)
