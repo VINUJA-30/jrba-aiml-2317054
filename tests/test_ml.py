@@ -31,3 +31,12 @@ def test_baseline_model(customers):
     assert train.evaluate(pipe, X_test, y_test)["accuracy"] == 0.733
 
 # ---- my own tests below ----
+
+
+def test_encode_labels_normalizes_case_and_spaces():
+    assert ml_utils.encode_labels(["Yes", " no ", "YES", "No"]) == [1, 0, 1, 0]
+
+
+def test_encode_labels_rejects_unknown_value():
+    with pytest.raises(KeyError):
+        ml_utils.encode_labels(["maybe"])
