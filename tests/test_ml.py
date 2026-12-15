@@ -40,3 +40,12 @@ def test_encode_labels_normalizes_case_and_spaces():
 def test_encode_labels_rejects_unknown_value():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
+
+
+def test_split_and_scale_fits_only_training_rows():
+    from sklearn.preprocessing import StandardScaler
+    X = [[float(i), float(i * i)] for i in range(40)]
+    y = [0] * 28 + [1] * 12
+    a, b, c, d, scaler = ml_utils.split_and_scale(X, y)
+    assert len(a) == 30 and len(b) == 10 and sum(d) == 3
+    assert list(scaler.mean_.round(6)) == list(a.mean(axis=0).round(6))
